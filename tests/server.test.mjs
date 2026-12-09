@@ -34,6 +34,40 @@ test("GET /api/highlights returns all highlights with CORS", () => withServer(as
     assert.equal(body.highlights.length, 6);
 }));
 
+test("GET /api/highlights filters by case-insensitive topic name", () => withServer(async (base) => {
+    const response = await fetch(`${base}/api/highlights?topic=agentic%20SOFTWARE%20development`);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("access-control-allow-origin"), "*");
+    const body = await response.json();
+    const data = loadHighlights();
+    assert.deepEqual(body, {
+        event: data.event,
+        count: 2,
+        highlights: data.highlights.filter((item) => item.topic === "Agentic software development"),
+    });
+}));
+
+test("unknown, empty, and slug topic filters return an empty list", () => withServer(async (base) => {
+    for (const topic of ["unknown", "", "agentic-software-development"]) {
+        const response = await fetch(`${base}/api/highlights?topic=${topic}`);
+        assert.equal(response.status, 200);
+        assert.deepEqual(await response.json(), { event: loadHighlights().event, count: 0, highlights: [] });
+    }
+}));
+
+test("GET /api/topics returns topic names, slugs and counts in first-seen order with CORS", () => withServer(async (base) => {
+    const response = await fetch(`${base}/api/topics`);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("access-control-allow-origin"), "*");
+    assert.deepEqual(await response.json(), {
+        topics: [
+            { name: "The modern GitHub experience", slug: "the-modern-github-experience", count: 3 },
+            { name: "Open source maintainers", slug: "open-source-maintainers", count: 1 },
+            { name: "Agentic software development", slug: "agentic-software-development", count: 2 },
+        ],
+    });
+}));
+
 test("GET /api/highlights/:id returns one highlight or 404", () => withServer(async (base) => {
     const found = await fetch(`${base}/api/highlights/stacked-pull-requests`);
     assert.equal((await found.json()).tryIt, "gh stack");
