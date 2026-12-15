@@ -11,6 +11,16 @@ npm test
 | --- | --- |
 | `GET /health` | `{ "ok": true }` |
 | `GET /api/highlights` | `{ event, count, highlights: [{ id, topic, title, summary, tryIt }] }` |
+| `GET /api/highlights?topic=<topic>` | Same shape, only highlights in that topic. Matches the topic name case-insensitively, or its slug. Unknown topics return `200` with `count: 0` and `highlights: []`; an empty `topic` returns everything. |
+| `GET /api/topics` | `{ topics: [{ name, slug, count }] }` in the order topics first appear in the data |
 | `GET /api/highlights/:id` | One highlight, or `404` |
 
-Topic filtering is not built yet; see the open issues. Demo run of show and reset instructions: [demo/DEMO.md](demo/DEMO.md).
+All responses are JSON with `Access-Control-Allow-Origin: *`.
+
+```sh
+curl 'http://localhost:3001/api/highlights?topic=agentic%20software%20development'
+curl 'http://localhost:3001/api/highlights?topic=agentic-software-development'
+curl http://localhost:3001/api/topics
+```
+
+Demo run of show and reset instructions: [demo/DEMO.md](demo/DEMO.md).
